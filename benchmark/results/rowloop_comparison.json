@@ -1,0 +1,9 @@
+{
+  "rows": 105147,
+  "sql_check_s": 0.0244,
+  "row_loop_s": 0.1341,
+  "speedup_x": 5.5,
+  "sql_violations": 564,
+  "loop_violations": 564,
+  "agree": true
+}
