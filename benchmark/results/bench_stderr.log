@@ -1,0 +1,12 @@
+{"ts": "2026-07-28T21:35:13+0000", "level": "INFO", "logger": "scd2s.runner", "msg": "validation complete", "table": "dim_customers", "checks": 7, "failing": 6, "total_violations": 2379}
+100k: 104593 rows in 0.07s
+{"ts": "2026-07-28T21:35:15+0000", "level": "INFO", "logger": "scd2s.runner", "msg": "validation complete", "table": "dim_customers", "checks": 7, "failing": 6, "total_violations": 23279}
+1M: 1015178 rows in 0.72s
+{"ts": "2026-07-28T21:35:25+0000", "level": "INFO", "logger": "scd2s.runner", "msg": "validation complete", "table": "dim_customers", "checks": 7, "failing": 6, "total_violations": 116294}
+5M: 5074893 rows in 4.78s
+{"ts": "2026-07-28T21:35:25+0000", "level": "INFO", "logger": "scd2s.runner", "msg": "validation complete", "table": "dim_customers", "checks": 7, "failing": 6, "total_violations": 794}
+{"ts": "2026-07-28T21:35:26+0000", "level": "INFO", "logger": "scd2s.runner", "msg": "validation complete", "table": "dim_customers", "checks": 7, "failing": 6, "total_violations": 802}
+{"ts": "2026-07-28T21:35:26+0000", "level": "INFO", "logger": "scd2s.runner", "msg": "validation complete", "table": "dim_customers", "checks": 7, "failing": 6, "total_violations": 788}
+{"ts": "2026-07-28T21:35:26+0000", "level": "INFO", "logger": "scd2s.runner", "msg": "validation complete", "table": "dim_customers", "checks": 7, "failing": 6, "total_violations": 779}
+{"ts": "2026-07-28T21:35:26+0000", "level": "INFO", "logger": "scd2s.runner", "msg": "validation complete", "table": "dim_customers", "checks": 7, "failing": 6, "total_violations": 767}
+{"ts": "2026-07-28T21:35:26+0000", "level": "INFO", "logger": "scd2s.runner", "msg": "validation complete", "table": "dim_customers", "checks": 7, "failing": 0, "total_violations": 0}

@@ -1,0 +1,92 @@
+{
+  "host": {
+    "python": "3.11.15",
+    "machine": "x86_64",
+    "cpus": 2
+  },
+  "throughput": [
+    {
+      "label": "100k",
+      "rows": 104593,
+      "total_s": 0.085,
+      "rows_per_s": 1237494.0,
+      "per_check_ms": {
+        "reversed-window": 3.43,
+        "overlapping-windows": 22.95,
+        "history-gap": 19.2,
+        "multiple-current": 5.41,
+        "current-flag-drift": 12.38,
+        "no-current-row": 9.56,
+        "duplicate-version-start": 10.3
+      }
+    },
+    {
+      "label": "1M",
+      "rows": 1015178,
+      "total_s": 0.59,
+      "rows_per_s": 1719849.0,
+      "per_check_ms": {
+        "reversed-window": 39.97,
+        "overlapping-windows": 173.95,
+        "history-gap": 111.45,
+        "multiple-current": 19.79,
+        "current-flag-drift": 93.0,
+        "no-current-row": 37.43,
+        "duplicate-version-start": 113.02
+      }
+    },
+    {
+      "label": "5M",
+      "rows": 5074893,
+      "total_s": 4.257,
+      "rows_per_s": 1191993.0,
+      "per_check_ms": {
+        "reversed-window": 382.22,
+        "overlapping-windows": 1123.88,
+        "history-gap": 552.61,
+        "multiple-current": 201.33,
+        "current-flag-drift": 456.27,
+        "no-current-row": 331.4,
+        "duplicate-version-start": 1203.52
+      }
+    }
+  ],
+  "detection_scorecard": [
+    {
+      "class": "overlapping-windows",
+      "planted": 83,
+      "detected": 188,
+      "recall_floor": 1.0
+    },
+    {
+      "class": "multiple-current",
+      "planted": 85,
+      "detected": 102,
+      "recall_floor": 1.0
+    },
+    {
+      "class": "reversed-window",
+      "planted": 80,
+      "detected": 80,
+      "recall_floor": 1.0
+    },
+    {
+      "class": "duplicate-version-start",
+      "planted": 100,
+      "detected": 180,
+      "recall_floor": 1.0
+    },
+    {
+      "class": "history-gap",
+      "planted": 80,
+      "detected": 160,
+      "recall_floor": 1.0
+    },
+    {
+      "class": "clean-table-false-positives",
+      "planted": 0,
+      "detected": 0,
+      "recall_floor": null
+    }
+  ]
+}
