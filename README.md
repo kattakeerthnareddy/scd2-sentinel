@@ -139,7 +139,7 @@ Honest limit: the checks materialize violation rows up to a 1M-row cap per check
 | Malformed contract JSON | `ContractError` at parse | Exit 3 before touching data | Error message names the field |
 | Contract without is_current | Checks that need the flag are vacuous | Flag checks return zero by construction; window checks still run | Add the column to the contract if the table has one |
 | Table with tied valid_from values | Deterministic tie-break in every window | Stable counts and defined semantics (see war story) | None needed |
-| Violations exceed the 1M sample cap | Cap in check runner | Count reported as capped | Raise the cap or validate partitions |
+| Violations exceed the 1M sample cap | Cap in check runner | Count reported as capped | Raise SCD2S_MAX_VIOLATION_ROWS or validate partitions |
 
 ## Hardest problem solved
 

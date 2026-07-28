@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass
 from typing import Callable
@@ -7,6 +8,9 @@ from typing import Callable
 import duckdb
 
 from ..config import TableContract
+
+# Upper bound on materialized violation rows per check; README documents it.
+MAX_VIOLATION_ROWS = int(os.environ.get("SCD2S_MAX_VIOLATION_ROWS", "1000000"))
 
 
 @dataclass(frozen=True)
@@ -48,7 +52,7 @@ def run_check(
 ) -> Finding:
     t0 = time.perf_counter()
     sql = check.sql(contract)
-    rows = con.execute(f"SELECT * FROM ({sql}) v LIMIT 1000000").fetchall()
+    rows = con.execute(f"SELECT * FROM ({sql}) v LIMIT {MAX_VIOLATION_ROWS}").fetchall()
     elapsed = (time.perf_counter() - t0) * 1000
     return Finding(
         check=check.name,
