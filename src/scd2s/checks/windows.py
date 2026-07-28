@@ -21,13 +21,17 @@ def _reversed_sql(c: TableContract) -> str:
 
 
 def _overlaps_sql(c: TableContract) -> str:
+    # The (valid_from, closed_end) tie-break makes tied-start rows
+    # deterministic: without it, LAG's order over ties is unspecified and
+    # violation counts flap between runs (see tests/test_window_determinism.py).
     end = closed_end_expr(c, c.valid_to)
     return f"""
     WITH ordered AS (
         SELECT {c.natural_key} AS key, {c.valid_from} AS vf, {end} AS vt,
-               LAG({end}) OVER (PARTITION BY {c.natural_key} ORDER BY {c.valid_from}) AS prev_vt,
+               LAG({end}) OVER (
+                   PARTITION BY {c.natural_key} ORDER BY {c.valid_from}, {end}) AS prev_vt,
                LAG({c.valid_from}) OVER (
-                   PARTITION BY {c.natural_key} ORDER BY {c.valid_from}) AS prev_vf
+                   PARTITION BY {c.natural_key} ORDER BY {c.valid_from}, {end}) AS prev_vf
         FROM {c.table}
     )
     SELECT key, prev_vf AS prev_valid_from, prev_vt AS prev_valid_to, vf AS valid_from
@@ -41,7 +45,8 @@ def _gaps_sql(c: TableContract) -> str:
     return f"""
     WITH ordered AS (
         SELECT {c.natural_key} AS key, {c.valid_from} AS vf,
-               LAG({end}) OVER (PARTITION BY {c.natural_key} ORDER BY {c.valid_from}) AS prev_vt
+               LAG({end}) OVER (
+                   PARTITION BY {c.natural_key} ORDER BY {c.valid_from}, {end}) AS prev_vt
         FROM {c.table}
     )
     SELECT key, prev_vt AS gap_start, vf AS gap_end

@@ -6,12 +6,23 @@ found/planted per class instead of hand-waved. All corruption counts in the
 README come from this module's returned ground-truth dict.
 
 Both generation and injection are set-based SQL (no per-row Python), so the
-5M-row benchmark scale stays cheap. `setseed` makes runs reproducible.
+5M-row benchmark scale stays cheap.
+
+Determinism note: DuckDB's setseed()+random() is NOT reproducible across
+runs when queries execute on multiple threads (thread scheduling decides
+which random draw lands on which row; observed and documented in the
+README war story). All pseudo-randomness here is therefore hash-based:
+hash(seed, key, ...) is a pure function of its inputs, giving identical
+tables on every run regardless of thread count.
 """
 
 from __future__ import annotations
 
 import duckdb
+
+
+def _salt(seed: float) -> int:
+    return abs(int(seed * 1_000_003)) + 1
 
 
 def generate_clean(
@@ -22,20 +33,21 @@ def generate_clean(
     seed: float = 0.42,
 ) -> int:
     """Create a contiguous, single-current-row-per-key SCD2 table. Returns row count."""
-    con.execute(f"SELECT setseed({seed})")
+    s = _salt(seed)
     con.execute(
         f"""
         CREATE OR REPLACE TABLE {table} AS
         WITH key_shapes AS (
             SELECT k.range AS customer_id,
-                   1 + CAST(floor(random() * {max_versions}) AS INT) AS n_versions,
+                   1 + CAST(hash({s}, k.range, 'nv') % {max_versions} AS INT) AS n_versions,
                    TIMESTAMP '2022-01-01' + INTERVAL 1 DAY * CAST(
-                       floor(random() * 365) AS INT) AS first_start
+                       hash({s}, k.range, 'fs') % 365 AS INT) AS first_start
             FROM range(1, {keys} + 1) k
         ),
         versions AS (
             SELECT ks.customer_id, ks.first_start, v.range AS version_n, ks.n_versions,
-                   30 + CAST(floor(random() * 370) AS INT) AS duration_days
+                   30 + CAST(hash({s}, ks.customer_id, v.range, 'd') % 370 AS INT)
+                       AS duration_days
             FROM key_shapes ks, range(1, ks.n_versions + 1) v
         ),
         placed AS (
@@ -48,7 +60,8 @@ def generate_clean(
             FROM versions
         )
         SELECT customer_id,
-               'segment-' || CAST(1 + CAST(floor(random() * 5) AS INT) AS VARCHAR) AS attr,
+               'segment-' || CAST(1 + CAST(hash({s}, customer_id, version_n, 'a') % 5
+                   AS INT) AS VARCHAR) AS attr,
                valid_from,
                CASE WHEN version_n = n_versions THEN NULL ELSE window_end END AS valid_to,
                version_n = n_versions AS is_current
@@ -78,7 +91,7 @@ def inject_faults(
     Returns planted counts by class. multiple-current also implies
     current-flag-drift on the same rows (the flipped row is closed but flagged).
     """
-    con.execute(f"SELECT setseed({seed})")
+    s = _salt(seed)
     total_keys = con.execute(
         f"SELECT COUNT(DISTINCT customer_id) FROM {table}"
     ).fetchone()[0]
@@ -86,7 +99,8 @@ def inject_faults(
     con.execute(
         f"""
         CREATE OR REPLACE TEMP TABLE fault_assign AS
-        SELECT customer_id, ROW_NUMBER() OVER (ORDER BY random()) AS rn,
+        SELECT customer_id,
+               ROW_NUMBER() OVER (ORDER BY hash({s}, customer_id), customer_id) AS rn,
                COUNT(*) OVER () AS total
         FROM (SELECT DISTINCT customer_id FROM {table})
         """

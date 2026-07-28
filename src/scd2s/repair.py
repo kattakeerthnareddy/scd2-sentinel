@@ -25,7 +25,7 @@ SET {c.valid_to} = n.next_vf
 FROM (
     SELECT {c.natural_key} AS key, {c.valid_from} AS vf,
            LEAD({c.valid_from}) OVER (
-               PARTITION BY {c.natural_key} ORDER BY {c.valid_from}) AS next_vf
+               PARTITION BY {c.natural_key} ORDER BY {c.valid_from}, {end}) AS next_vf
     FROM {c.table}
 ) n
 WHERE t.{c.natural_key} = n.key AND t.{c.valid_from} = n.vf
